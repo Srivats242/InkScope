@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>InkScope · Digit lab</title
+  ><link rel="stylesheet" href="style.css" />
+  <main>
+    <nav>
+      <b>InkScope</b
+      ><a href="https://github.com/Srivats242/InkScope">Model & source ↗</a>
+    </nav>
+    <div class="tag">Machine learning / Classifier lab</div>
+    <h1>What digit did you draw?</h1>
+    <p>
+      Draw one large digit in the center, or load a test example. See the five
+      training images behind the vote.
+    </p>
+    <div class="grid">
+      <article>
+        <div class="row">
+          <h2>Input</h2>
+          <small id="label">Freehand</small>
+        </div>
+        <canvas
+          width="320"
+          height="320"
+          id="pad"
+          aria-label="Draw one digit or use the example button"
+        ></canvas>
+        <div class="actions">
+          <button id="clear">Clear</button
+          ><button disabled id="sample">Try example</button
+          ><button disabled class="primary" id="run">Predict →</button>
+        </div>
+      </article>
+      <article>
+        <div class="tag">Predicted digit</div>
+        <strong id="prediction">—</strong>
+        <p role="status" id="message">Loading model…</p>
+        <h2>Nearest neighbors</h2>
+        <div id="neighbors"></div>
+        <p id="votes"></p>
+        <small
+          >Vote share measures agreement among five examples. It is not a
+          calibrated probability. Blank or unusual drawings may be hard to
+          classify.</small
+        >
+      </article>
+    </div>
+    <section>
+      <h2>Model comparison</h2>
+      <p>
+        1,437 training images · 360 held out · Precision and recall averaged
+        equally across digits.
+      </p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Algorithm</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+            </tr>
+          </thead>
+          <tbody id="scores"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>
+      UCI Optical Recognition of Handwritten Digits ·
+      <a href="https://doi.org/10.24432/C50P49">Dataset credit</a> ·
+      <span id="engine"></span>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</html>
