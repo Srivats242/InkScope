@@ -74,3 +74,4 @@
 {"index":73,"truth":8,"prediction":8,"nearest":[16,135,990,850,323]}
 {"index":74,"truth":2,"prediction":2,"nearest":[1241,1399,403,1142,1152]}
 {"index":75,"truth":5,"prediction":5,"nearest":[755,93,771,1235,753]}
+{"index":76,"truth":8,"prediction":7,"nearest":[1263,145,1191,995,531]}
