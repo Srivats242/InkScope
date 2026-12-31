@@ -24,3 +24,4 @@
 {"index":23,"truth":1,"prediction":1,"nearest":[1285,1036,1205,697,178]}
 {"index":24,"truth":2,"prediction":2,"nearest":[262,1321,1159,630,880]}
 {"index":25,"truth":5,"prediction":5,"nearest":[1366,1023,368,580,1223]}
+{"index":26,"truth":6,"prediction":6,"nearest":[938,382,330,942,901]}
