@@ -143,3 +143,4 @@
 {"index":142,"truth":0,"prediction":0,"nearest":[180,932,1433,1160,146]}
 {"index":143,"truth":0,"prediction":0,"nearest":[457,613,648,525,623]}
 {"index":144,"truth":1,"prediction":1,"nearest":[271,500,941,58,1372]}
+{"index":145,"truth":9,"prediction":9,"nearest":[1173,1087,1197,812,1104]}
