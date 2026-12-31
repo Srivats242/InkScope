@@ -119,3 +119,4 @@
 {"index":118,"truth":1,"prediction":1,"nearest":[635,339,1316,654,584]}
 {"index":119,"truth":0,"prediction":0,"nearest":[492,1178,1198,546,922]}
 {"index":120,"truth":0,"prediction":0,"nearest":[273,637,1387,890,680]}
+{"index":121,"truth":4,"prediction":4,"nearest":[746,499,254,686,1144]}
