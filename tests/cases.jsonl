@@ -49,3 +49,4 @@
 {"index":48,"truth":7,"prediction":7,"nearest":[1217,103,125,610,714]}
 {"index":49,"truth":5,"prediction":5,"nearest":[1203,761,1209,656,675]}
 {"index":50,"truth":0,"prediction":0,"nearest":[18,1143,1287,1059,1190]}
+{"index":51,"truth":8,"prediction":1,"nearest":[845,331,608,494,26]}
