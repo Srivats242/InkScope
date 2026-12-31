@@ -1,44 +1,92 @@
 # InkScope
 
-**[Live demo on Render](https://inkscope-o1ah.onrender.com/)** · [GitHub Pages backup](https://srivats242.github.io/InkScope/)
+**[Live demo on Render](https://inkscope-o1ah.onrender.com/)** · [GitHub Pages backup](https://srivats242.github.io/InkScope/) · [Test runs](https://github.com/Srivats242/InkScope/actions/workflows/check.yml) · [Interactive API](https://inkscope-o1ah.onrender.com/api/docs)
 
-Draw a digit or try a held-out example. The live app sends the 64 pixel values to FastAPI. The backup runs the same five-neighbor vote in your browser.
+InkScope predicts a handwritten digit and shows the five training images behind the decision. The deployed classifier recognized **354 of 360 held-out digits**. Its six mistakes reveal where visually similar shapes can mislead the vote.
 
-The free Render service may take about a minute to wake up. Use the backup for immediate access.
+[![The first test image and the five nearest training digits. All five neighbors are labeled 5.](media/example.svg)](https://inkscope-o1ah.onrender.com/)
 
-Draw a digit, inspect its five nearest training examples and compare three models. Try example uses a held-out image.
+## Inspect a prediction
 
-## How it works
+1. Open the demo in a fresh tab and select **Try example**. The first held-out image is a **5**. All five neighbors vote for 5.
+2. Select **Clear**, draw a large centered digit and press **Predict**. Compare the shapes of the neighbors with your strokes.
+3. Draw the same digit smaller and off-center. The model compares corresponding pixels directly, so a shift can change the nearest images and the prediction.
 
-The stratified split uses seed 42, 1,437 training images and 360 held-out images. Features are 64 grayscale values on a 0–16 scale. Precision and recall use macro averaging.
+The Render app sends 64 intensity values to FastAPI and may take about a minute to wake up. The [backup](https://srivats242.github.io/InkScope/) runs the same voting rule locally in JavaScript.
 
-| Model | Accuracy | Precision | Recall |
-|---|---:|---:|---:|
-| 5 nearest neighbors | 98.33% | 98.34% | 98.31% |
-| Random forest | 96.11% | 96.20% | 96.07% |
+## From drawing to vote
+
+```mermaid
+flowchart LR
+  Draw[320 by 320 canvas] --> Pool[Aggregate ink in 40 by 40 blocks]
+  Pool --> X[64 grayscale values]
+  Example[Held-out digit] --> X
+  X --> Rank[Rank training rows by distance]
+  Model[(1437 training images)] --> Rank
+  Rank --> Vote[Five nearest labels]
+  Vote --> UI[Digit and neighbor gallery]
+```
+
+The [browser](docs/app.js) divides a drawing into an 8 × 8 grid and measures ink coverage on a 0–16 scale. All 64 pixels stay in row-major order to preserve stroke position. The [API](main.py) sums squared differences between matching pixels. Equal distances preserve training order and tied vote counts favor the smaller digit.
+
+A five-to-zero vote describes agreement in this neighborhood. It does not guarantee a correct answer. The model must choose a digit even for an unfamiliar nonblank shape.
+
+## Which model performed best?
+
+[Training](train.py) uses all 1,797 scikit-learn digit images with a stratified 80/20 split, seed 42. Each candidate trains on 1,437 images and predicts the same 360 held-out images. Macro precision and recall give each digit equal weight.
+
+| Model | Accuracy | Macro precision | Macro recall |
+| --- | ---: | ---: | ---: |
+| **5 nearest neighbors** | **98.33%** | **98.34%** | **98.31%** |
+| Random forest, 120 trees | 96.11% | 96.20% | 96.07% |
 | Logistic regression | 95.83% | 95.87% | 95.80% |
 
-The same holdout was used to compare models. These scores do not estimate freehand accuracy. Off-center strokes and input other than digits can be misclassified. Run `pip install -r requirements-dev.txt` and `python train.py` to reproduce the export. The browser and API rank by squared Euclidean distance with stable training order and prefer the lower label for tied votes.
+The nearest-neighbor model led this comparison and lets readers inspect the examples behind each prediction. Its cost grows with the training set because inference compares the input with every stored row.
 
-Data adapted into JSON from E. Alpaydin and C. Kaynak, [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49), UCI, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via scikit-learn.
+### Where the classifier missed
 
-## Run the full service
+![Confusion matrix. The six errors include three eights, two nines and one six.](media/confusion.svg)
 
-Open http://localhost:8512 and try an example. Visit /api/docs for interactive requests. POST /api/predict accepts a pixels array containing 64 integers in row-major order. GET /api/metrics includes the confusion matrices. GET /api/health returns the training size.
+Rows show the actual label and columns show the predicted label. Blank cells are zero. Of the 35 eights, the model called two **1** and one **7**. The remaining errors were a 6 classified as 8 and two 9s classified as 4 and 8.
 
-```sh
-docker compose up --build
+**Evaluation limits**
+
+The training examples and test images are separate. Using the same holdout to compare candidates can make the winning score optimistic. This run used a single split without cross-validation. A stronger follow-up would compare models with stratified folds inside the training set, then evaluate once on a fresh sample of real canvas drawings. Freehand accuracy remains unmeasured.
+
+## Reproduce the first API response
+
+Start `docker compose up --build`, open [localhost:8512](http://localhost:8512/) and run this from the repository root with `httpx` installed. The [Dockerfile](Dockerfile) exposes port 7860 inside the container.
+
+```python
+import json
+from pathlib import Path
+import httpx
+
+image = json.loads(Path("docs/model.json").read_bytes())["samples"][0]
+response = httpx.post("http://localhost:8512/api/predict",
+                      json={"pixels": image["pixels"]})
+response.raise_for_status()
+print(response.json())
 ```
 
-For a standalone Docker service use the included Dockerfile and expose port 7860. The demo has no paid dependencies.
-
-## Verification
-
-The local run passed 188 tests. To repeat with Python 3.11 in an isolated environment, run the following from this folder.
-
-```sh
-pip install -r requirements.txt pytest httpx
-python -m pytest -q
+```json
+{"digit":5,"votes":{"5":5},"neighbors":[910,151,1258,368,534]}
 ```
 
-The initial Git history was generated as a single batch with 180 individually committed regression examples. See [case design](tests/README.md).
+The neighbor IDs index the training arrays in [model.json](docs/model.json). Invalid lengths, non-integers, intensities outside 0–16 and all-zero drawings return 422. [Health](https://inkscope-o1ah.onrender.com/api/health) reports the training size. [Metrics](https://inkscope-o1ah.onrender.com/api/metrics) includes all three confusion matrices.
+
+## Data and verification
+
+The [data dictionary](DATA.md) describes the JSON conversion of E. Alpaydin and C. Kaynak’s [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49) via scikit-learn, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The figure above renders the exported pixels. To regenerate the export, install `requirements-dev.txt` with pip and run `python train.py`.
+
+**188 tests passed · 100% statement coverage of `main.py`.** The [tests](test_model.py) check 180 exact neighbor lists, six invalid inputs, API behavior and the deployed vote’s accuracy across all 360 held-out examples.
+
+Run the tests from the repository root in a Python 3.11 virtual environment.
+
+```sh
+python -m pip install -r requirements.txt pytest httpx coverage
+python -m coverage run -m pytest -q
+python -m coverage report --include=main.py
+```
+
+The coverage figure measures executed statements in `main.py` only. The [test data notes](tests/README.md) explain how the examples were generated. The original history was assembled in one batch, including 180 separate regression case commits.
