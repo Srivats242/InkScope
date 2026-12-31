@@ -22,3 +22,4 @@
 {"index":21,"truth":3,"prediction":3,"nearest":[1015,854,1227,739,913]}
 {"index":22,"truth":8,"prediction":8,"nearest":[797,383,369,1244,92]}
 {"index":23,"truth":1,"prediction":1,"nearest":[1285,1036,1205,697,178]}
+{"index":24,"truth":2,"prediction":2,"nearest":[262,1321,1159,630,880]}
