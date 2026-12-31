@@ -1,8 +1,12 @@
 # InkScope
 
-**[Open the browser demo](https://srivats242.github.io/InkScope/)**
+**[Live demo on Render](https://inkscope-o1ah.onrender.com/)** · [GitHub Pages backup](https://srivats242.github.io/InkScope/)
 
-Draw a digit, inspect its five nearest training examples and compare three models. Try example uses a held-out image. The public browser version predicts locally. The Docker version calls FastAPI.
+Draw a digit or try a held-out example. The live app sends the 64 pixel values to FastAPI. The backup runs the same five-neighbor vote in your browser.
+
+The free Render service may take about a minute to wake up. Use the backup for immediate access.
+
+Draw a digit, inspect its five nearest training examples and compare three models. Try example uses a held-out image.
 
 ## How it works
 
