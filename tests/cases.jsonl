@@ -10,3 +10,4 @@
 {"index":9,"truth":5,"prediction":5,"nearest":[802,327,945,843,1351]}
 {"index":10,"truth":0,"prediction":0,"nearest":[1123,1271,1132,164,184]}
 {"index":11,"truth":5,"prediction":5,"nearest":[1366,1223,671,52,839]}
+{"index":12,"truth":9,"prediction":9,"nearest":[448,677,1104,506,532]}
