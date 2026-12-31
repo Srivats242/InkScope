@@ -91,3 +91,4 @@
 {"index":90,"truth":2,"prediction":2,"nearest":[353,711,1337,930,1369]}
 {"index":91,"truth":9,"prediction":9,"nearest":[1094,1170,1171,283,62]}
 {"index":92,"truth":4,"prediction":4,"nearest":[1202,1046,1017,848,478]}
+{"index":93,"truth":9,"prediction":4,"nearest":[185,898,1072,363,1228]}
