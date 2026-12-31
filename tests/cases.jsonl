@@ -33,3 +33,4 @@
 {"index":32,"truth":2,"prediction":2,"nearest":[333,68,1134,438,109]}
 {"index":33,"truth":6,"prediction":6,"nearest":[1229,991,1177,1410,1393]}
 {"index":34,"truth":6,"prediction":6,"nearest":[710,1096,328,482,1193]}
+{"index":35,"truth":6,"prediction":6,"nearest":[1280,1079,278,341,1398]}
