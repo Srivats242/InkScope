@@ -2,7 +2,7 @@
 
 **[Live demo on Render](https://inkscope-o1ah.onrender.com/)** · [GitHub Pages backup](https://srivats242.github.io/InkScope/) · [Test runs](https://github.com/Srivats242/InkScope/actions/workflows/check.yml) · [Interactive API](https://inkscope-o1ah.onrender.com/api/docs)
 
-InkScope predicts a handwritten digit and shows the five training images behind the decision. The deployed classifier recognized **354 of 360 held-out digits**. Its six mistakes reveal where visually similar shapes can mislead the vote.
+Draw a digit from 0 to 9. InkScope compares it with labeled handwriting samples and shows the five closest matches. The most common label wins. It recognized **354 of 360 test images** that were set aside before training. Your own drawings may be harder to classify.
 
 [![The first test image and the five nearest training digits. All five neighbors are labeled 5.](media/example.svg)](https://inkscope-o1ah.onrender.com/)
 
@@ -13,6 +13,12 @@ InkScope predicts a handwritten digit and shows the five training images behind 
 3. Draw the same digit smaller and off-center. The model compares corresponding pixels directly, so a shift can change the nearest images and the prediction.
 
 The Render app sends 64 intensity values to FastAPI and may take about a minute to wake up. The [backup](https://srivats242.github.io/InkScope/) runs the same voting rule locally in JavaScript.
+
+## Read the result
+
+- **Prediction** is the digit with the most votes. Each of the five closest examples, called neighbors, casts one vote.
+- A **3–2 split** means three examples share the winning label and two share another. It does not mean the answer has a 60% chance of being right.
+- **Try example** cycles through the test images. The first image is a known 5, so it gives you an easy way to check that the demo is working.
 
 ## From drawing to vote
 
@@ -33,13 +39,15 @@ A five-to-zero vote describes agreement in this neighborhood. It does not guaran
 
 ## Which model performed best?
 
-[Training](train.py) uses all 1,797 scikit-learn digit images with a stratified 80/20 split, seed 42. Each candidate trains on 1,437 images and predicts the same 360 held-out images. Macro precision and recall give each digit equal weight.
+[Training](train.py) uses all 1,797 scikit-learn digit images with a stratified 80/20 split, seed 42. Each candidate trains on 1,437 images and predicts the same 360 held-out images. The split keeps roughly the same proportion of each digit in both groups.
 
 | Model | Accuracy | Macro precision | Macro recall |
 | --- | ---: | ---: | ---: |
 | **5 nearest neighbors** | **98.33%** | **98.34%** | **98.31%** |
 | Random forest, 120 trees | 96.11% | 96.20% | 96.07% |
 | Logistic regression | 95.83% | 95.87% | 95.80% |
+
+**Accuracy** counts the share of all images labeled correctly. **Precision** asks how often a prediction of a particular digit was right. **Recall** asks how often the model found that digit among its actual examples. The macro averages give each digit equal weight.
 
 The nearest-neighbor model led this comparison and lets readers inspect the examples behind each prediction. Its cost grows with the training set because inference compares the input with every stored row.
 
@@ -49,11 +57,13 @@ The nearest-neighbor model led this comparison and lets readers inspect the exam
 
 Rows show the actual label and columns show the predicted label. Blank cells are zero. Of the 35 eights, the model called two **1** and one **7**. The remaining errors were a 6 classified as 8 and two 9s classified as 4 and 8.
 
-**Evaluation limits**
+### Evaluation limits
 
 The training examples and test images are separate. Using the same holdout to compare candidates can make the winning score optimistic. This run used a single split without cross-validation. A stronger follow-up would compare models with stratified folds inside the training set, then evaluate once on a fresh sample of real canvas drawings. Freehand accuracy remains unmeasured.
 
-## Reproduce the first API response
+## For developers
+
+### Reproduce the first API response
 
 Start `docker compose up --build`, open [localhost:8512](http://localhost:8512/) and run this from the repository root with `httpx` installed. The [Dockerfile](Dockerfile) exposes port 7860 inside the container.
 
